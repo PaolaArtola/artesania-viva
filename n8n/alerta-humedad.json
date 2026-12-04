@@ -1,0 +1,174 @@
+{
+  "name": "Alerta de humedad",
+  "nodes": [
+    {
+      "parameters": {
+        "topics": "artesania/almacen/#",
+        "options": {
+          "jsonParseBody": true,
+          "onlyMessage": true
+        }
+      },
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "55f7e48c-c98c-4ec1-867c-3d22745a2b9f",
+      "name": "MQTT Trigger",
+      "credentials": {
+        "mqtt": {
+          "id": "xKtZlm0yjJ9vNbNM",
+          "name": "MQTT account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f285f3b2-d74d-400e-8abd-981723c20906",
+              "leftValue": "={{ $json['0'].humedad }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "de7dcf8c-c42a-4e23-992f-c2d2e9e71b69",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "marifeartola@gmail.com",
+        "toEmail": "paolaartola2@gmail.com",
+        "subject": "⚠️ Alerta de humedad en la feria",
+        "emailFormat": "text",
+        "text": "=Alerta en el puesto de la feria \"Artesanía Viva\".\n\nHumedad actual: {{ $('If').item.json['0'].humedad }} %\nTemperatura actual: {{ $('If').item.json['0'].temperatura }} °C\n\nAnálisis automático (IA):\n{{ $json.output[0].content[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "3c8dad38-2bde-4a7a-8548-6834df777359",
+      "name": "Send an Email",
+      "webhookId": "f1420e55-ff07-4cc8-8b6e-4c3bb3117a39",
+      "credentials": {
+        "smtp": {
+          "id": "kFgoZgye8oLf0jnH",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Eres un asistente experto en conservación de artesanía peruana expuesta en ferias al aire libre. Recibes lecturas de un sensor ambiental del puesto y entregas un análisis breve al artesano.\n\nReglas:\n- Usa solo los datos recibidos; no inventes cifras.\n- Escribe en español claro y cordial, máximo 90 palabras.\n- Criterio de riesgo por humedad: hasta 70 % = Bajo, 71 a 80 % = Medio, más de 80 % = Alto. Si la temperatura supera 30 °C, súbele un nivel de riesgo.\n\nFormato obligatorio:\n1) Nivel de riesgo: (Bajo, Medio o Alto)\n2) Piezas más afectadas y por qué (menciona material: textil, madera o cerámica)\n3) Dos acciones inmediatas"
+            },
+            {
+              "content": "=Lectura del puesto: humedad  {{ $('MQTT Trigger').item.json['0'].humedad }}%, temperatura  {{ $('MQTT Trigger').item.json['0'].temperatura }}°C.\nPiezas expuestas: retablo de madera, textil de lana, cerámica y mate burilado.\nGenera el análisis."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        -112
+      ],
+      "id": "5dfdcfc6-2f3a-4c90-8349-d98d27c9adcb",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "LS9Ek2IHumjLIJ3T",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MQTT Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "957658d2-5524-4c63-a85f-e2ac8d43fd1a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cc0daf128cc16c6425c640c2f2f04075e00864ba50c6cbc83f075477b37ff999"
+  },
+  "nodeGroups": [],
+  "id": "a7shfZkv707TG1Tp",
+  "tags": []
+}
