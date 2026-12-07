@@ -1,0 +1,62 @@
+name: CI Artesania Viva
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Validar docker-compose.yml
+        run: docker compose config -q
+
+      - name: Validar sintaxis del script del sensor
+        run: sh -n simulador/sensor.sh
+
+      - name: Validar archivos JSON de n8n
+        run: |
+          for f in n8n/*.json; do
+            [ -e "$f" ] || continue
+            python3 -m json.tool "$f" > /dev/null && echo "JSON valido: $f"
+          done
+
+  desplegar-y-probar:
+    needs: validar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Levantar servicios IoT
+        run: docker compose up -d mosquitto influxdb telegraf simulador
+
+      - name: Verificar que llegan datos a InfluxDB
+        run: |
+          for i in $(seq 1 24); do
+            sleep 5
+            RESP=$(curl -s -X POST "http://localhost:8086/api/v2/query?org=artesania" \
+              -H "Authorization: Token token-artesania-123" \
+              -H "Content-Type: application/vnd.flux" \
+              -H "Accept: application/csv" \
+              --data 'from(bucket:"sensores") |> range(start: -10m) |> filter(fn: (r) => r._measurement == "almacen" and r._field == "humedad") |> count()')
+            if echo "$RESP" | grep -q "humedad"; then
+              echo "Prueba superada: hay datos de humedad en InfluxDB"
+              echo "$RESP"
+              exit 0
+            fi
+            echo "Intento $i: aun sin datos..."
+          done
+          echo "No llegaron datos a InfluxDB"
+          docker compose logs
+          exit 1
+
+      - name: Apagar servicios
+        if: always()
+        run: docker compose down -v
