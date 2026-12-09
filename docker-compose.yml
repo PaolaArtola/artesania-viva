@@ -68,6 +68,15 @@ services:
     depends_on:
       - mosquitto
     restart: unless-stopped
+  
+  web:
+    image: nginx:alpine
+    container_name: web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    restart: unless-stopped
 
 volumes:
   influxdb_data:

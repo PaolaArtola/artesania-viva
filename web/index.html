@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artesanía Viva – Feria virtual</title>
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet">
+<style>
+  :root{--chat--color-primary:#9c3d26;--chat--toggle--background:#9c3d26;--chat--toggle--hover--background:#7a2d1b;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,serif;background:#fbf5ec;color:#3b2a20}
+  header{background:linear-gradient(135deg,#9c3d26,#d98c2b);color:#fff;text-align:center;padding:48px 20px}
+  header h1{margin:0 0 8px;font-size:2.4rem}
+  header p{margin:0;font-size:1.1rem;opacity:.95}
+  nav{display:flex;gap:18px;justify-content:center;padding:14px;background:#3b2a20}
+  nav a{color:#f6d7a7;text-decoration:none;font-family:Arial,sans-serif}
+  nav a:hover{text-decoration:underline}
+  main{max-width:1000px;margin:0 auto;padding:30px 20px}
+  h2{border-bottom:3px solid #d98c2b;padding-bottom:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.12);border-top:6px solid #9c3d26;transition:transform .2s}
+  .card:hover{transform:translateY(-4px)}
+  .card .num{font-family:Arial,sans-serif;font-size:.8rem;color:#d98c2b;font-weight:bold;text-transform:uppercase}
+  .card h3{margin:4px 0 6px;color:#9c3d26}
+  .card .meta{font-family:Arial,sans-serif;font-size:.85rem;color:#7a5c48;margin-bottom:10px}
+  .box{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .btn{display:inline-block;margin-top:10px;background:#9c3d26;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-family:Arial,sans-serif}
+  .btn:hover{background:#7a2d1b}
+  footer{text-align:center;padding:24px;color:#7a5c48;font-family:Arial,sans-serif;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Artesanía Viva</h1>
+  <p>Recorre nuestra feria de artesanía peruana y conversa con tu guía virtual</p>
+</header>
+<nav>
+  <a href="#puestos">Puestos</a>
+  <a href="#guia">Guía virtual</a>
+  <a href="#clima">Clima del puesto</a>
+</nav>
+<main>
+  <section id="puestos">
+    <h2>Puestos de la feria</h2>
+    <div class="grid">
+      <article class="card"><div class="num">Puesto 1</div><h3>Cerámica de Quinua</h3><div class="meta">Ayacucho · Arcilla</div><p>Jarrones de colores.</p></article>
+      <article class="card"><div class="num">Puesto 2</div><h3>Cerámica de Chulucanas</h3><div class="meta">Piura · Arcilla pulida a mano</div><p>Vasijas oscuras tipo ánfora.</p></article>
+      <article class="card"><div class="num">Puesto 3</div><h3>Cerámica de Raqchi</h3><div class="meta">Cusco · Arcilla</div><p>Ollas y vasijas de barro.</p></article>
+      <article class="card"><div class="num">Puesto 4</div><h3>Cerámica de Pucará</h3><div class="meta">Puno · Arcilla</div><p>Jarrones decorativos con flores.</p></article>
+      <article class="card"><div class="num">Puesto 5</div><h3>Textil de Chinchero</h3><div class="meta">Cusco · Lana y tintes naturales</div><p>Cojines tejidos con diseños andinos.</p></article>
+      <article class="card"><div class="num">Puesto 6</div><h3>Mate burilado</h3><div class="meta">Junín · Calabaza</div><p>Cuencos grabados a mano.</p></article>
+    </div>
+  </section>
+  <section id="guia" style="margin-top:36px">
+    <h2>Guía virtual</h2>
+    <div class="box"><p>Pulsa el botón del chat, abajo a la derecha, y pregunta por la historia, los materiales o el cuidado de cada puesto.</p></div>
+  </section>
+  <section id="clima" style="margin-top:36px">
+    <h2>Clima del puesto</h2>
+    <div class="box"><p>Sensores monitorean la humedad y la temperatura para proteger las piezas.</p>
+    <a class="btn" href="http://localhost:3000/d/bg6ai5yk4x5vka/artesania-viva-e28093-monitoreo?orgId=1" target="_blank">Ver panel de monitoreo</a></div>
+  </section>
+</main>
+<footer>Proyecto Final – Herramientas de Desarrollo Profesional TIC · UTP</footer>
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+  createChat({
+    webhookUrl: 'http://localhost:5678/webhook/6bd0480b-57fe-4912-877b-1015c6fa33b5/chat',
+    showWelcomeScreen: false,
+    initialMessages: ['¡Hola! Soy el guía de la feria Artesanía Viva. ¿Qué puesto te gustaría conocer?'],
+    defaultLanguage: 'en',
+    i18n: { en: {
+      title: 'Guía de Artesanía Viva',
+      subtitle: 'Pregúntame por los puestos de la feria',
+      footer: '',
+      getStarted: 'Nueva conversación',
+      inputPlaceholder: 'Escribe tu pregunta...'
+    } }
+  });
+</script>
+</body>
+</html>
